@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ШвидкоДім — Модульні будинки під ключ в Україні</title>
+  <meta name="description" content="Модульні будинки під ключ по всій Україні. Від 600$/м². Готово за 3–5 тижнів. Знижка для військових ЗСУ.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       TOKENS
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    :root {
+      --bg:        #0b0a08;
+      --bg2:       #111009;
+      --surface:   #161411;
+      --border:    rgba(255,255,255,0.07);
+      --border2:   rgba(255,255,255,0.12);
+      --text:      #ede8e1;
+      --text2:     #8c8378;
+      --text3:     #4e4840;
+      --accent:    #b87228;
+      --teal:      #28837a;
+      --teal2:     #38a89d;
+      --white:     #f7f3ee;
+
+      --ff-display: 'Cormorant', Georgia, serif;
+      --ff-body:    'Outfit', system-ui, sans-serif;
+
+      --max-w: 1320px;
+      --r: 3px;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       RESET
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--ff-body);
+      font-weight: 400;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; height: auto; }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+    ul, ol { list-style: none; }
+
+    /* Grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0.022;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 200px 200px;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       UTILS
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .wrap {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+    @media (max-width: 640px) { .wrap { padding: 0 18px; } }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--teal2);
+    }
+    .tag::before {
+      content: '';
+      display: block;
+      width: 28px;
+      height: 1px;
+      background: var(--teal);
+      flex-shrink: 0;
+    }
+
+    .sec-title {
+      font-family: var(--ff-display);
+      font-size: clamp(2.4rem, 4.5vw, 5rem);
+      font-weight: 300;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      color: var(--white);
+    }
+    .sec-title em { font-style: italic; color: var(--text2); }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       REVEAL
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .r {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity .72s cubic-bezier(.22,1,.36,1),
+                  transform .72s cubic-bezier(.22,1,.36,1);
+    }
+    .r.on { opacity: 1; transform: none; }
+    .r.d1 { transition-delay: .08s; }
+    .r.d2 { transition-delay: .16s; }
+    .r.d3 { transition-delay: .24s; }
+    .r.d4 { transition-delay: .32s; }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       NAV
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .nav {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 200;
+      padding: 22px 0;
+      transition: padding .35s, background .35s, backdrop-filter .35s;
+    }
+    .nav.stuck {
+      padding: 14px 0;
+      background: rgba(11,10,8,.88);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    /* Logo */
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .logo__icon {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+    .logo__name {
+      font-family: var(--ff-body);
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--white);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    /* Links */
+    .nav__links {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+    }
+    .nav__links a {
+      font-size: 0.8125rem;
+      font-weight: 400;
+      color: var(--text2);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+    .nav__links a:hover { color: var(--text); }
+
+    .nav__btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      background: var(--teal);
+      color: var(--white);
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border-radius: var(--r);
+      transition: background .2s, transform .15s;
+      white-space: nowrap;
+    }
+    .nav__btn:hover { background: var(--teal2); }
+    .nav__btn:active { transform: scale(.98) translateY(1px); }
+
+    /* Burger */
+    .burger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      width: 28px;
+      z-index: 201;
+    }
+    .burger span {
+      display: block;
+      height: 1.5px;
+      background: var(--text);
+      transition: all .3s;
+    }
+    .burger.open span:nth-child(1) { transform: rotate(45deg) translate(4.5px, 4.5px); }
+    .burger.open span:nth-child(2) { opacity: 0; }
+    .burger.open span:nth-child(3) { transform: rotate(-45deg) translate(4.5px, -4.5px); }
+
+    @media (max-width: 960px) {
+      .nav__links, .nav__btn { display: none; }
+      .burger { display: flex; }
+
+      .nav__links.open {
+        display: flex;
+        position: fixed;
+        inset: 0;
+        background: var(--bg);
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 36px;
+        z-index: 200;
+      }
+      .nav__links.open a {
+        font-size: 1.5rem;
+        letter-spacing: 0;
+      }
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       HERO
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .hero {
+      min-height: 100dvh;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    /* Video background */
+    .hero__video-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+    .hero__video-bg video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+    }
+
+    /* Dimming overlay: dark on left where text is, lighter on right */
+    .hero__overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(108deg, rgba(11,10,8,.90) 0%, rgba(11,10,8,.60) 42%, rgba(11,10,8,.22) 100%),
+        linear-gradient(to top, rgba(11,10,8,.78) 0%, rgba(11,10,8,.0) 52%);
+    }
+
+    .hero__left {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding-bottom: 84px;
+      padding-top: 120px;
+      padding-left: max(18px, calc((100vw - var(--max-w)) / 2 + 28px));
+      padding-right: max(18px, calc((100vw - var(--max-w)) / 2 + 28px));
+      position: relative;
+      z-index: 2;
+      width: 100%;
+    }
+
+    .hero__tag { margin-bottom: 28px; }
+
+    .hero__h1 {
+      font-family: var(--ff-display);
+      font-size: clamp(3.8rem, 6.5vw, 7.5rem);
+      font-weight: 300;
+      line-height: .98;
+      letter-spacing: -0.03em;
+      color: var(--white);
+      margin-bottom: 28px;
+    }
+    .hero__h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero__sub {
+      font-size: 1rem;
+      color: var(--text2);
+      line-height: 1.7;
+      max-width: 420px;
+      margin-bottom: 48px;
+    }
+
+    .hero__actions {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+
+    .btn-fill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 32px;
+      background: var(--teal);
+      color: var(--white);
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border-radius: var(--r);
+      transition: background .2s, transform .15s;
+    }
+    .btn-fill:hover { background: var(--teal2); }
+    .btn-fill:active { transform: scale(.98) translateY(1px); }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8125rem;
+      color: var(--text2);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+    .btn-ghost:hover { color: var(--text); }
+    .btn-ghost svg { transition: transform .2s; }
+    .btn-ghost:hover svg { transform: translateX(4px); }
+
+    .hero__badge {
+      position: absolute;
+      bottom: 40px;
+      right: max(28px, calc((100vw - var(--max-w)) / 2 + 28px));
+      z-index: 3;
+      position: absolute;
+      bottom: 36px;
+      right: 36px;
+      z-index: 5;
+      background: rgba(22,20,17,.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border2);
+      border-top: 2px solid var(--accent);
+      padding: 18px 24px;
+    }
+    .hero__badge-num {
+      font-family: var(--ff-display);
+      font-size: 2rem;
+      font-weight: 400;
+      color: var(--white);
+      line-height: 1;
+    }
+    .hero__badge-num sup { font-size: .55em; color: var(--accent); }
+    .hero__badge-lab {
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-top: 6px;
+    }
+
+    .hero__scroll-hint {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .hero__scroll-line {
+      width: 1px;
+      height: 44px;
+      background: linear-gradient(to bottom, var(--text3), transparent);
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: .35; }
+      50% { opacity: 1; }
+    }
+
+    @media (max-width: 900px) {
+      .hero__overlay {
+        background:
+          linear-gradient(to top, rgba(11,10,8,.95) 0%, rgba(11,10,8,.60) 50%, rgba(11,10,8,.30) 100%);
+      }
+      .hero__left {
+        padding: 110px 18px 140px;
+        min-height: 100dvh;
+      }
+      .hero__badge {
+        position: absolute;
+        bottom: 24px;
+        right: 18px;
+      }
+      .hero__scroll-hint { display: none; }
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       MARQUEE
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .marquee {
+      overflow: hidden;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+    }
+    .marquee__track {
+      display: flex;
+      white-space: nowrap;
+      animation: scroll 40s linear infinite;
+      width: max-content;
+    }
+    .marquee__track:hover { animation-play-state: paused; }
+    @keyframes scroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    .marquee__item {
+      display: inline-flex;
+      align-items: center;
+      gap: 20px;
+      padding: 0 28px;
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text3);
+    }
+    .marquee__dot {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--teal);
+      flex-shrink: 0;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       STATS
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .stats { padding: 96px 0; }
+    .stats__grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--border);
+      gap: 1px;
+      border: 1px solid var(--border);
+    }
+    .stat {
+      background: var(--bg);
+      padding: 52px 44px;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: transparent;
+      transition: background .4s;
+    }
+    .stat:hover::after { background: var(--teal); }
+
+    .stat__num {
+      font-family: var(--ff-display);
+      font-size: clamp(3.2rem, 5.5vw, 5.8rem);
+      font-weight: 300;
+      line-height: .95;
+      color: var(--white);
+      margin-bottom: 14px;
+    }
+    .stat__num b { color: var(--accent); font-weight: 300; }
+    .stat__name {
+      font-size: .9375rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .stat__desc { font-size: .8125rem; color: var(--text2); line-height: 1.5; }
+
+    @media (max-width: 720px) {
+      .stats__grid { grid-template-columns: 1fr; }
+      .stat { padding: 36px 22px; }
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       PROJECTS GALLERY
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .projects {
+      padding: 96px 0 72px;
+      background: var(--surface);
+    }
+    .projects__head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 48px;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 0 max(18px, calc((100vw - var(--max-w)) / 2 + 28px));
+    }
+    .projects__head-left { display: flex; flex-direction: column; gap: 14px; }
+
+    /* Gallery nav arrows */
+    .gallery-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 6px;
+    }
+    .gnav-btn {
+      width: 42px; height: 42px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text2);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      border-radius: var(--r);
+      transition: border-color .2s, color .2s, background .2s, transform .15s;
+      flex-shrink: 0;
+    }
+    .gnav-btn:hover {
+      border-color: var(--teal);
+      color: var(--teal2);
+      background: rgba(40,131,122,.08);
+    }
+    .gnav-btn:active { transform: scale(.94); }
+
+    /* Scroll track — full bleed */
+    .gallery-track {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px max(18px, calc((100vw - var(--max-w)) / 2 + 28px)) 20px;
+      cursor: grab;
+      scrollbar-width: none;
+      /* Prevent layout shift */
+      -ms-overflow-style: none;
+    }
+    .gallery-track::-webkit-scrollbar { display: none; }
+    .gallery-track.is-dragging { cursor: grabbing; }
+    .gallery-track.is-dragging .gcard { pointer-events: none; }
+
+    /* Individual card */
+    .gcard {
+      flex-shrink: 0;
+      width: 360px;
+      height: 500px;
+      position: relative;
+      overflow: hidden;
+      scroll-snap-align: start;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      will-change: transform;
+      /* Entry animation */
+      opacity: 0;
+      transform: translateY(28px);
+      transition:
+        opacity .65s cubic-bezier(.22,1,.36,1),
+        transform .65s cubic-bezier(.22,1,.36,1);
+    }
+    .gcard.visible {
+      opacity: 1;
+      transform: translateY(0) !important; /* override JS tilt when not hovering */
+    }
+    /* When tilt is active (added by JS), allow transform */
+    .gcard.tilting { transform: none !important; }
+
+    .gcard img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform .65s cubic-bezier(.25,.46,.45,.94);
+      pointer-events: none;
+      display: block;
+    }
+    .gcard:hover img { transform: scale(1.07); }
+
+    /* Dark gradient base — always present */
+    .gcard__base {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(11,10,8,.88) 0%, rgba(11,10,8,.1) 55%, transparent 100%);
+      z-index: 1;
+    }
+
+    /* Top accent line — slides in on hover */
+    .gcard__line {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--teal);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .5s cubic-bezier(.22,1,.36,1);
+      z-index: 4;
+    }
+    .gcard:hover .gcard__line { transform: scaleX(1); }
+
+    /* Teal border glow on hover */
+    .gcard__frame {
+      position: absolute;
+      inset: 0;
+      border: 1px solid transparent;
+      transition: border-color .35s;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .gcard:hover .gcard__frame { border-color: rgba(56,168,157,.35); }
+
+    /* Content block */
+    .gcard__body {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 28px 22px;
+      z-index: 2;
+    }
+    .gcard__idx {
+      font-family: var(--ff-display);
+      font-size: 4.5rem;
+      font-weight: 300;
+      line-height: 1;
+      color: rgba(255,255,255,.10);
+      transition: color .4s, transform .4s cubic-bezier(.22,1,.36,1);
+      transform: translateY(0);
+      display: block;
+    }
+    .gcard:hover .gcard__idx {
+      color: rgba(56,168,157,.22);
+      transform: translateY(-4px);
+    }
+    .gcard__name {
+      font-size: .8125rem;
+      font-weight: 500;
+      letter-spacing: .06em;
+      color: var(--white);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity .38s, transform .38s cubic-bezier(.22,1,.36,1);
+      display: block;
+      margin-top: 4px;
+    }
+    .gcard:hover .gcard__name { opacity: 1; transform: translateY(0); }
+
+    /* Progress bar row */
+    .gallery-footer {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-top: 8px;
+      padding: 0 max(18px, calc((100vw - var(--max-w)) / 2 + 28px));
+    }
+    .gallery-bar {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .gallery-fill {
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      width: 14.28%; /* 1/7 */
+      background: var(--teal);
+      transition: width .2s linear;
+    }
+    .gallery-counter {
+      font-size: .6875rem;
+      color: var(--text3);
+      letter-spacing: .1em;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 768px) {
+      .gcard { width: min(78vw, 300px); height: 420px; }
+      .gcard__idx { font-size: 3.5rem; }
+    }
+    @media (max-width: 480px) {
+      .gcard { width: 84vw; height: 360px; }
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       INCLUDED
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .included { padding: 96px 0; }
+    .included__inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+      margin-top: 56px;
+    }
+
+    .inc-list { display: flex; flex-direction: column; }
+    .inc-item {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 18px;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--border);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity .5s, transform .5s;
+    }
+    .inc-item:first-child { border-top: 1px solid var(--border); }
+    .inc-item.on { opacity: 1; transform: none; }
+    .inc-icon {
+      color: var(--teal);
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .inc-text h4 { font-size: .9375rem; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+    .inc-text p { font-size: .8125rem; color: var(--text2); line-height: 1.55; }
+
+    .inc-aside { position: sticky; top: 96px; }
+    .inc-aside img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+    }
+    .inc-note {
+      margin-top: 14px;
+      padding: 18px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--teal);
+    }
+    .inc-note p { font-size: .8125rem; color: var(--text2); line-height: 1.6; }
+
+    @media (max-width: 860px) {
+      .included__inner { grid-template-columns: 1fr; gap: 40px; }
+      .inc-aside { position: static; }
+      .inc-aside img { aspect-ratio: 16/9; }
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       PRICING
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .pricing {
+      padding: 96px 0;
+      background: var(--surface);
+    }
+    .pricing__inner {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .pricing__big {
+      font-family: var(--ff-display);
+      font-size: clamp(5rem, 10vw, 10.5rem);
+      font-weight: 300;
+      line-height: .88;
+      letter-spacing: -.04em;
+      color: var(--white);
+    }
+    .pricing__big sup { font-size: .28em; color: var(--accent); vertical-align: super; }
+    .pricing__big sub { font-size: .22em; color: var(--text2); vertical-align: baseline; font-style: normal; }
+    .pricing__lab {
+      font-size: .6875rem;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-top: 18px;
+      margin-bottom: 36px;
+    }
+    .btn-accent {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 17px 34px;
+      background: var(--accent);
+      color: var(--white);
+      font-size: .875rem;
+      font-weight: 500;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      border-radius: var(--r);
+      transition: opacity .2s, transform .15s;
+    }
+    .btn-accent:hover { opacity: .88; }
+    .btn-accent:active { transform: scale(.98) translateY(1px); }
+
+    .pricing__content h3 {
+      font-family: var(--ff-display);
+      font-size: 2.2rem;
+      font-weight: 300;
+      color: var(--white);
+      margin-bottom: 14px;
+      line-height: 1.15;
+    }
+    .pricing__content p {
+      font-size: .9375rem;
+      color: var(--text2);
+      line-height: 1.7;
+      margin-bottom: 28px;
+    }
+    .pricing__list { display: flex; flex-direction: column; gap: 10px; }
+    .pricing__list li {
+      font-size: .8125rem;
+      color: var(--text2);
+      padding-left: 18px;
+      position: relative;
+      line-height: 1.5;
+    }
+    .pricing__list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: .5em;
+      width: 7px;
+      height: 1px;
+      background: var(--text3);
+    }
+
+    @media (max-width: 760px) {
+      .pricing__inner { grid-template-columns: 1fr; gap: 48px; }
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       PROCESS
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .process { padding: 96px 0; }
+    .process__steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--border);
+      gap: 1px;
+      margin-top: 60px;
+    }
+    .step {
+      background: var(--bg);
+      padding: 44px 32px;
+      position: relative;
+    }
+    .step__n {
+      font-family: var(--ff-display);
+      font-size: 4.5rem;
+      font-weight: 300;
+      color: var(--border2);
+      line-height: 1;
+      margin-bottom: 22px;
+      letter-spacing: -.04em;
+    }
+    .step__title { font-size: .9375rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+    .step__desc { font-size: .8125rem; color: var(--text2); line-height: 1.6; }
+    .step__arr {
+      position: absolute;
+      top: 44px; right: -14px;
+      color: var(--teal);
+      z-index: 2;
+    }
+    .step:last-child .step__arr { display: none; }
+
+    @media (max-width: 860px) {
+      .process__steps { grid-template-columns: 1fr 1fr; }
+      .step__arr { display: none; }
+    }
+    @media (max-width: 540px) {
+      .process__steps { grid-template-columns: 1fr; }
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       MILITARY
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .military {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 72px 0;
+    }
+    .military__inner {
+      display: flex;
+      align-items: center;
+      gap: 48px;
+      flex-wrap: wrap;
+    }
+    .mil-flag { display: flex; flex-direction: column; flex-shrink: 0; }
+    .mil-flag .b { width: 52px; height: 26px; background: #005BBB; }
+    .mil-flag .y { width: 52px; height: 26px; background: #FFD500; }
+    .military__text { flex: 1; min-width: 240px; }
+    .military__text h3 {
+      font-family: var(--ff-display);
+      font-size: 2rem;
+      font-weight: 300;
+      color: var(--white);
+      margin-bottom: 8px;
+    }
+    .military__text p { font-size: .9375rem; color: var(--text2); }
+    .military__badge {
+      flex-shrink: 0;
+      padding: 20px 28px;
+      border: 1px solid rgba(255,213,0,.25);
+      background: rgba(255,213,0,.04);
+      text-align: center;
+    }
+    .military__badge-top {
+      font-family: var(--ff-display);
+      font-size: 1.5rem;
+      font-weight: 400;
+      color: #FFD500;
+      line-height: 1;
+      letter-spacing: .02em;
+    }
+    .military__badge-bot {
+      font-size: .625rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-top: 6px;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       CONTACT
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .contact { padding: 96px 0; }
+    .contact__inner {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 80px;
+      align-items: start;
+    }
+    .contact__info { padding-top: 6px; }
+    .contact__tagline {
+      font-size: .9375rem;
+      color: var(--text2);
+      line-height: 1.7;
+      margin-top: 24px;
+      max-width: 340px;
+    }
+    .contact__details {
+      margin-top: 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .c-detail-label {
+      font-size: .625rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 2px;
+    }
+    .c-detail-val { font-size: .9375rem; color: var(--text); }
+    .c-detail-val a:hover { color: var(--teal2); }
+
+    /* Form */
+    .form { display: flex; flex-direction: column; gap: 16px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .fg { display: flex; flex-direction: column; gap: 6px; }
+    .fg label {
+      font-size: .625rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--text3);
+    }
+    .fg input,
+    .fg select,
+    .fg textarea {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--ff-body);
+      font-size: .9375rem;
+      padding: 13px 16px;
+      border-radius: var(--r);
+      outline: none;
+      transition: border-color .2s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .fg select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%234e4840'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      padding-right: 40px;
+      cursor: pointer;
+    }
+    .fg input::placeholder,
+    .fg textarea::placeholder { color: var(--text3); }
+    .fg input:focus,
+    .fg select:focus,
+    .fg textarea:focus { border-color: var(--teal); }
+    .fg textarea { resize: vertical; min-height: 120px; }
+
+    .form-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 6px;
+    }
+    .form-note { font-size: .6875rem; color: var(--text3); line-height: 1.5; flex: 1; }
+    .btn-submit {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 28px;
+      background: var(--teal);
+      color: var(--white);
+      font-size: .875rem;
+      font-weight: 500;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      border-radius: var(--r);
+      flex-shrink: 0;
+      transition: background .2s, transform .15s;
+    }
+    .btn-submit:hover { background: var(--teal2); }
+    .btn-submit:active { transform: scale(.98) translateY(1px); }
+
+    @media (max-width: 860px) {
+      .contact__inner { grid-template-columns: 1fr; gap: 52px; }
+      .form-row { grid-template-columns: 1fr; }
+      .form-foot { flex-direction: column; align-items: flex-start; }
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       FOOTER
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .footer {
+      background: #070605;
+      border-top: 1px solid var(--border);
+      padding: 56px 0 28px;
+    }
+    .footer__top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 40px;
+      padding-bottom: 48px;
+      border-bottom: 1px solid var(--border);
+    }
+    .footer__brand-desc {
+      font-size: .8125rem;
+      color: var(--text3);
+      line-height: 1.7;
+      max-width: 260px;
+      margin-top: 14px;
+    }
+    .footer__col h5 {
+      font-size: .625rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 18px;
+    }
+    .footer__col ul { display: flex; flex-direction: column; gap: 11px; }
+    .footer__col a { font-size: .875rem; color: var(--text2); transition: color .2s; }
+    .footer__col a:hover { color: var(--text); }
+    .footer__bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 28px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer__copy { font-size: .6875rem; color: var(--text3); }
+    .footer__soc { display: flex; gap: 20px; }
+    .footer__soc a {
+      font-size: .6875rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text3);
+      transition: color .2s;
+    }
+    .footer__soc a:hover { color: var(--text2); }
+
+    @media (max-width: 760px) {
+      .footer__top { grid-template-columns: 1fr 1fr; }
+      .footer__brand { grid-column: 1 / 3; }
+    }
+    @media (max-width: 480px) {
+      .footer__top { grid-template-columns: 1fr; }
+      .footer__brand { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ════════════════════════════ NAV ════════════════════════════ -->
+  <nav class="nav" id="nav">
+    <div class="wrap">
+      <div class="nav__inner">
+
+        <a href="#" class="logo">
+          <svg class="logo__icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="2" y1="18" x2="13" y2="18" stroke="#38a89d" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="0" y1="24" x2="9"  y2="24" stroke="#38a89d" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="2" y1="30" x2="13" y2="30" stroke="#38a89d" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M17 34V22L27 13L37 22V34H17Z" stroke="#38a89d" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+            <rect x="23" y="25" width="8" height="9" stroke="#38a89d" stroke-width="1.8" fill="none" rx="0.5"/>
+          </svg>
+          <span class="logo__name">ШвидкоДім</span>
+        </a>
+
+        <ul class="nav__links" id="navLinks">
+          <li><a href="#projects">Проєкти</a></li>
+          <li><a href="#included">Комплектація</a></li>
+          <li><a href="#pricing">Ціни</a></li>
+          <li><a href="#process">Процес</a></li>
+          <li><a href="#contact">Контакти</a></li>
+        </ul>
+
+        <a href="#contact" class="nav__btn">
+          Розрахувати вартість
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M2.5 7h9M8 3.5l3.5 3.5-3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+
+        <button class="burger" id="burger" aria-label="Відкрити меню">
+          <span></span><span></span><span></span>
+        </button>
+
+      </div>
+    </div>
+  </nav>
+
+
+  <!-- ════════════════════════════ HERO ════════════════════════════ -->
+  <section class="hero">
+
+    <!-- Video background -->
+    <div class="hero__video-bg">
+      <video autoplay muted loop playsinline preload="auto">
+        <source src="img/hero.mp4" type="video/mp4">
+      </video>
+    </div>
+
+    <!-- Dimming overlay -->
+    <div class="hero__overlay"></div>
+
+    <div class="hero__left">
+      <div class="hero__tag tag r">Модульні будинки під ключ</div>
+
+      <h1 class="hero__h1 r d1">
+        Ваш дім —<br>
+        за <em>3–5</em><br>
+        тижнів
+      </h1>
+
+      <p class="hero__sub r d2">
+        Виготовляємо та встановлюємо модульні будинки по всій Україні.
+        Від фундаменту до ключа — без зайвих клопотів.
+      </p>
+
+      <div class="hero__actions r d3">
+        <a href="#contact" class="btn-fill">
+          Отримати розрахунок
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+            <path d="M3 7.5h9M9 4l3.5 3.5L9 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+        <a href="#projects" class="btn-ghost">
+          Дивитись роботи
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M2.5 7h9M8 3.5l3.5 3.5-3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+
+    </div>
+
+    <!-- Badge — абсолютно позиціонований поверх відео -->
+    <div class="hero__badge r d4">
+      <div class="hero__badge-num">від 600<sup>$</sup>/м²</div>
+      <div class="hero__badge-lab">базова комплектація · 2025</div>
+    </div>
+
+    <div class="hero__scroll-hint">
+      <div class="hero__scroll-line"></div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════ MARQUEE ════════════════════════════ -->
+  <div class="marquee">
+    <div class="marquee__track">
+      <span class="marquee__item"><span class="marquee__dot"></span>Модульні будинки під ключ</span>
+      <span class="marquee__item"><span class="marquee__dot"></span>3–5 тижнів до заселення</span>
+      <span class="marquee__item"><span class="marquee__dot"></span>Вся Україна</span>
+      <span class="marquee__item"><span class="marquee__dot"></span>Знижка для військових ЗСУ</span>
+      <span class="marquee__item"><span class="marquee__dot"></span>від 600$/м² · базова комплектація</span>
+      <span class="marquee__item"><span class="marquee__dot"></span>Індивідуальний прорахунок</span>
+      <span class="marquee__item"><span class="marquee__dot"></span>Модульні будинки під ключ</span>
+      <span class="marquee__item"><span class="marquee__dot"></span>3–5 тижнів до заселення</span>
+      <span class="marquee__item"><span class="marquee__dot"></span>Вся Україна</span>
+      <span class="marquee__item"><span class="marquee__dot"></span>Знижка для військових ЗСУ</span>
+      <span class="marquee__item"><span class="marquee__dot"></span>від 600$/м² · базова комплектація</span>
+      <span class="marquee__item"><span class="marquee__dot"></span>Індивідуальний прорахунок</span>
+    </div>
+  </div>
+
+
+  <!-- ════════════════════════════ STATS ════════════════════════════ -->
+  <section class="stats">
+    <div class="wrap">
+      <div class="stats__grid r">
+        <div class="stat">
+          <div class="stat__num"><b>3</b>–5</div>
+          <div class="stat__name">Тижнів до заселення</div>
+          <div class="stat__desc">Від підписання договору до ключів у ваших руках</div>
+        </div>
+        <div class="stat">
+          <div class="stat__num">від <b>600</b></div>
+          <div class="stat__name">Доларів за м²</div>
+          <div class="stat__desc">Прозора ціна без прихованих доплат і сюрпризів</div>
+        </div>
+        <div class="stat">
+          <div class="stat__num"><b>100</b>%</div>
+          <div class="stat__name">По всій Україні</div>
+          <div class="stat__desc">Виготовляємо та встановлюємо в будь-якому регіоні</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════ PROJECTS ════════════════════════════ -->
+  <section class="projects" id="projects">
+
+    <!-- Header row (outside .wrap — full bleed for gallery) -->
+    <div class="projects__head">
+      <div class="projects__head-left">
+        <div class="tag r">Наші роботи</div>
+        <h2 class="sec-title r d1">Реалізовані <em>проєкти</em></h2>
+      </div>
+      <div class="gallery-nav r">
+        <button class="gnav-btn" id="gPrev" aria-label="Попередній">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M11 4L6 9l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button class="gnav-btn" id="gNext" aria-label="Наступний">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M7 4l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Scrollable track -->
+    <div class="gallery-track" id="galleryTrack">
+
+      <div class="gcard" data-idx="01">
+        <img src="img/house-snow.jpg" alt="Модульний будинок — темний фасад, зима" loading="lazy">
+        <div class="gcard__base"></div>
+        <div class="gcard__line"></div>
+        <div class="gcard__frame"></div>
+        <div class="gcard__body">
+          <span class="gcard__idx">01</span>
+          <span class="gcard__name">Темний фасад · Зима</span>
+        </div>
+      </div>
+
+      <div class="gcard" data-idx="02">
+        <img src="img/house-wood.jpg" alt="Теплий дерев'яний фасад" loading="lazy">
+        <div class="gcard__base"></div>
+        <div class="gcard__line"></div>
+        <div class="gcard__frame"></div>
+        <div class="gcard__body">
+          <span class="gcard__idx">02</span>
+          <span class="gcard__name">Теплий дерев'яний фасад</span>
+        </div>
+      </div>
+
+      <div class="gcard" data-idx="03">
+        <img src="img/house-porch.jpg" alt="Будинок з критою терасою" loading="lazy">
+        <div class="gcard__base"></div>
+        <div class="gcard__line"></div>
+        <div class="gcard__frame"></div>
+        <div class="gcard__body">
+          <span class="gcard__idx">03</span>
+          <span class="gcard__name">З критою терасою</span>
+        </div>
+      </div>
+
+      <div class="gcard" data-idx="04">
+        <img src="img/house-grey-wide.jpg" alt="Сучасний мінімалізм" loading="lazy">
+        <div class="gcard__base"></div>
+        <div class="gcard__line"></div>
+        <div class="gcard__frame"></div>
+        <div class="gcard__body">
+          <span class="gcard__idx">04</span>
+          <span class="gcard__name">Сучасний мінімалізм</span>
+        </div>
+      </div>
+
+      <div class="gcard" data-idx="05">
+        <img src="img/house-grey-windows.jpg" alt="Панорамні вікна" loading="lazy">
+        <div class="gcard__base"></div>
+        <div class="gcard__line"></div>
+        <div class="gcard__frame"></div>
+        <div class="gcard__body">
+          <span class="gcard__idx">05</span>
+          <span class="gcard__name">Панорамні вікна</span>
+        </div>
+      </div>
+
+      <div class="gcard" data-idx="06">
+        <img src="img/house-ceiling.jpg" alt="Дерев'яна стеля з балками" loading="lazy">
+        <div class="gcard__base"></div>
+        <div class="gcard__line"></div>
+        <div class="gcard__frame"></div>
+        <div class="gcard__body">
+          <span class="gcard__idx">06</span>
+          <span class="gcard__name">Деталь — дерев'яна стеля</span>
+        </div>
+      </div>
+
+      <div class="gcard" data-idx="07">
+        <img src="img/house-deck.jpg" alt="Терасна дошка" loading="lazy">
+        <div class="gcard__base"></div>
+        <div class="gcard__line"></div>
+        <div class="gcard__frame"></div>
+        <div class="gcard__body">
+          <span class="gcard__idx">07</span>
+          <span class="gcard__name">Деталь — терасна дошка</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Progress bar + counter -->
+    <div class="gallery-footer">
+      <div class="gallery-bar"><div class="gallery-fill" id="galleryFill"></div></div>
+      <span class="gallery-counter" id="galleryCounter">01 / 07</span>
+    </div>
+
+  </section>
+
+
+  <!-- ════════════════════════════ INCLUDED ════════════════════════════ -->
+  <section class="included" id="included">
+    <div class="wrap">
+      <div class="tag r">Що входить у вартість</div>
+      <h2 class="sec-title r d1" style="margin-top:16px;">Базова <em>комплектація</em></h2>
+
+      <div class="included__inner">
+        <ul class="inc-list">
+          <li class="inc-item">
+            <div class="inc-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                <path d="M2 20V8L11 2L20 8V20H2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                <rect x="7" y="13" width="8" height="7" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="inc-text">
+              <h4>Каркас та конструкція</h4>
+              <p>Стіни, підлога, стеля, утеплення, покрівля. Надійна основа вашого будинку.</p>
+            </div>
+          </li>
+          <li class="inc-item">
+            <div class="inc-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                <path d="M4 20V4h14v16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M1 20h20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="11" y1="4" x2="11" y2="20" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2"/>
+              </svg>
+            </div>
+            <div class="inc-text">
+              <h4>Перегородки</h4>
+              <p>Формування всіх кімнат згідно з вашим планом та побажаннями.</p>
+            </div>
+          </li>
+          <li class="inc-item">
+            <div class="inc-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                <rect x="2" y="5" width="18" height="14" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M8 5V3M14 5V3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="11" cy="12" r="2.5" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="inc-text">
+              <h4>Вікна та двері</h4>
+              <p>Якісні склопакети та вхідні двері — тепло, шумоізоляція та безпека.</p>
+            </div>
+          </li>
+          <li class="inc-item">
+            <div class="inc-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                <path d="M11 2v3M11 17v3M2 11h3M17 11h3M4.9 4.9l2.1 2.1M15 15l2.1 2.1M4.9 17.1l2.1-2.1M15 7l2.1-2.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="11" cy="11" r="3.5" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="inc-text">
+              <h4>Електрика</h4>
+              <p>Повна розводка, розетки, вимикачі, освітлення у всіх кімнатах.</p>
+            </div>
+          </li>
+          <li class="inc-item">
+            <div class="inc-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                <path d="M6 2v5a5 5 0 0 0 10 0V2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M11 12v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M4 20h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="inc-text">
+              <h4>Сантехніка (внутрішня)</h4>
+              <p>Труби водопостачання та каналізації по всьому будинку.</p>
+            </div>
+          </li>
+          <li class="inc-item">
+            <div class="inc-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                <path d="M3 20h16M5 20V8.5L11 3l6 5.5V20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="9" y="14" width="4" height="6" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="inc-text">
+              <h4>Оздоблення всередині та зовні</h4>
+              <p>Чистові матеріали — стіни, підлоги, стеля. Готово до меблювання.</p>
+            </div>
+          </li>
+          <li class="inc-item">
+            <div class="inc-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                <path d="M11 2L1 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M1 12l10 5 10-5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M1 17l10 5 10-5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="inc-text">
+              <h4>Монтаж на ділянці</h4>
+              <p>Збірка модулів та фіксація конструкції безпосередньо на вашій ділянці.</p>
+            </div>
+          </li>
+        </ul>
+
+        <div class="inc-aside r d2">
+          <img src="img/house-porch.jpg" alt="Будинок з терасою">
+          <div class="inc-note">
+            <p>Кінцева ціна залежить від площі, комплектації та додаткових опцій. Ми робимо індивідуальний прорахунок кожному клієнту.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════ PRICING ════════════════════════════ -->
+  <section class="pricing" id="pricing">
+    <div class="wrap">
+      <div class="pricing__inner">
+        <div class="r">
+          <div class="pricing__big">від<br>600<sup>$</sup><sub>/м²</sub></div>
+          <div class="pricing__lab">Базова комплектація · 2025</div>
+          <a href="#contact" class="btn-accent">
+            Дізнатись свою ціну
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+              <path d="M3 7.5h9M9 4l3.5 3.5L9 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        </div>
+
+        <div class="pricing__content r d1">
+          <h3>Прозорий розрахунок — без прихованих доплат</h3>
+          <p>
+            Ціна залежить від площі будинку, вибраної конфігурації та опцій.
+            Ми одразу даємо фінальну суму — без сюрпризів на фінальному етапі.
+          </p>
+          <ul class="pricing__list">
+            <li>Ціна формується від площі та планування</li>
+            <li>Опції: тераса, котел опалення, кондиціонування</li>
+            <li>Нестандартні планування та додаткові кімнати</li>
+            <li>Доставка по всій Україні включена в розрахунок</li>
+            <li>Знижка для ЗСУ та ветеранів</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════ PROCESS ════════════════════════════ -->
+  <section class="process" id="process">
+    <div class="wrap">
+      <div class="tag r">Як це працює</div>
+      <h2 class="sec-title r d1" style="margin-top:16px;">Чотири кроки <em>до вашого дому</em></h2>
+
+      <div class="process__steps">
+        <div class="step r">
+          <div class="step__n">01</div>
+          <div class="step__title">Заявка та розрахунок</div>
+          <div class="step__desc">Залишаєте заявку або пишете в директ. Ми зв'язуємось та робимо прорахунок за вашим планом.</div>
+          <svg class="step__arr" width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M5 12h14M15 8l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="step r d1">
+          <div class="step__n">02</div>
+          <div class="step__title">Проєкт та договір</div>
+          <div class="step__desc">Узгоджуємо планування та матеріали. Підписуємо договір із фіксованою ціною та термінами.</div>
+          <svg class="step__arr" width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M5 12h14M15 8l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="step r d2">
+          <div class="step__n">03</div>
+          <div class="step__title">Виробництво</div>
+          <div class="step__desc">Збираємо будинок на виробництві. Ви отримуєте фото та можете спостерігати за процесом.</div>
+          <svg class="step__arr" width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M5 12h14M15 8l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="step r d3">
+          <div class="step__n">04</div>
+          <div class="step__title">Доставка та монтаж</div>
+          <div class="step__desc">Доставляємо на вашу ділянку та виконуємо монтаж. Передаємо ключі — готово до заселення.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════ MILITARY ════════════════════════════ -->
+  <section class="military">
+    <div class="wrap">
+      <div class="military__inner r">
+        <div class="mil-flag">
+          <div class="b"></div>
+          <div class="y"></div>
+        </div>
+        <div class="military__text">
+          <h3>Знижка для захисників України</h3>
+          <p>Надаємо спеціальну знижку для військовослужбовців ЗСУ та ветеранів. Напишіть нам — обговоримо умови індивідуально.</p>
+        </div>
+        <div class="military__badge">
+          <div class="military__badge-top">Знижка</div>
+          <div class="military__badge-bot">для військових ЗСУ</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════ CONTACT ════════════════════════════ -->
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <div class="contact__inner">
+        <div class="contact__info">
+          <div class="tag r">Зв'язатись з нами</div>
+          <h2 class="sec-title r d1" style="margin-top:16px;">Отримати<br><em>розрахунок</em></h2>
+          <p class="contact__tagline r d2">
+            Напишіть нам — зробимо швидкий та чесний прорахунок за вашим планом. Відповідаємо протягом кількох годин.
+          </p>
+          <div class="contact__details r d3">
+            <div>
+              <div class="c-detail-label">Instagram</div>
+              <div class="c-detail-val"><a href="https://instagram.com/shvydkodim.ua" target="_blank" rel="noopener">@shvydkodim.ua</a></div>
+            </div>
+            <div>
+              <div class="c-detail-label">Веб-сайт</div>
+              <div class="c-detail-val">shvydkodim.ua</div>
+            </div>
+            <div>
+              <div class="c-detail-label">Географія</div>
+              <div class="c-detail-val">Вся Україна</div>
+            </div>
+          </div>
+        </div>
+
+        <form class="form r d1" id="contactForm">
+          <div class="form-row">
+            <div class="fg">
+              <label for="name">Ваше ім'я</label>
+              <input type="text" id="name" name="name" placeholder="Олесь" autocomplete="given-name" required>
+            </div>
+            <div class="fg">
+              <label for="phone">Номер телефону</label>
+              <input type="tel" id="phone" name="phone" placeholder="+38 (067) 000-00-00" autocomplete="tel" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="fg">
+              <label for="area">Площа будинку</label>
+              <select id="area" name="area">
+                <option value="">Оберіть площу</option>
+                <option value="30-50">30–50 м²</option>
+                <option value="50-80">50–80 м²</option>
+                <option value="80-120">80–120 м²</option>
+                <option value="120+">120+ м²</option>
+                <option value="custom">Своя площа</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label for="region">Ваш регіон</label>
+              <input type="text" id="region" name="region" placeholder="Київська область">
+            </div>
+          </div>
+          <div class="fg">
+            <label for="msg">Побажання</label>
+            <textarea id="msg" name="message" placeholder="Опишіть побажання — кількість кімнат, тераса, особливі вимоги..."></textarea>
+          </div>
+          <div class="form-foot">
+            <p class="form-note">Натискаючи кнопку, ви погоджуєтесь на обробку персональних даних.</p>
+            <button type="submit" class="btn-submit" id="submitBtn">
+              Надіслати
+              <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+                <path d="M3 7.5h9M9 4l3.5 3.5L9 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════ FOOTER ════════════════════════════ -->
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer__top">
+        <div class="footer__brand">
+          <a href="#" class="logo">
+            <svg style="width:36px;height:36px;" viewBox="0 0 40 40" fill="none">
+              <line x1="2" y1="18" x2="13" y2="18" stroke="#38a89d" stroke-width="2.2" stroke-linecap="round"/>
+              <line x1="0" y1="24" x2="9" y2="24" stroke="#38a89d" stroke-width="2.2" stroke-linecap="round"/>
+              <line x1="2" y1="30" x2="13" y2="30" stroke="#38a89d" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M17 34V22L27 13L37 22V34H17Z" stroke="#38a89d" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+              <rect x="23" y="25" width="8" height="9" stroke="#38a89d" stroke-width="1.8" fill="none" rx="0.5"/>
+            </svg>
+            <span class="logo__name">ШвидкоДім</span>
+          </a>
+          <p class="footer__brand-desc">Модульні будинки під ключ по всій Україні. від 600$/м² · 3–5 тижнів · знижка для ЗСУ.</p>
+        </div>
+
+        <div class="footer__col">
+          <h5>Навігація</h5>
+          <ul>
+            <li><a href="#projects">Проєкти</a></li>
+            <li><a href="#included">Комплектація</a></li>
+            <li><a href="#pricing">Ціни</a></li>
+            <li><a href="#process">Процес</a></li>
+            <li><a href="#contact">Контакти</a></li>
+          </ul>
+        </div>
+
+        <div class="footer__col">
+          <h5>Контакти</h5>
+          <ul>
+            <li><a href="https://instagram.com/shvydkodim.ua" target="_blank" rel="noopener">Instagram</a></li>
+            <li><a href="#">Telegram</a></li>
+            <li><a href="#">Viber</a></li>
+            <li><a href="#">shvydkodim.ua</a></li>
+          </ul>
+        </div>
+
+        <div class="footer__col">
+          <h5>Послуги</h5>
+          <ul>
+            <li><a href="#">Будинки під ключ</a></li>
+            <li><a href="#pricing">Розрахунок ціни</a></li>
+            <li><a href="#process">Монтаж</a></li>
+            <li><a href="#included">Комплектація</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <p class="footer__copy">© 2025 ШвидкоДім. Всі права захищені.</p>
+        <div class="footer__soc">
+          <a href="https://instagram.com/shvydkodim.ua" target="_blank" rel="noopener">Instagram</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+  <script>
+    /* ── NAV SCROLL ─────────────────────────── */
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('stuck', window.scrollY > 50);
+    }, { passive: true });
+
+    /* ── BURGER ─────────────────────────────── */
+    const burger = document.getElementById('burger');
+    const navLinks = document.getElementById('navLinks');
+    burger.addEventListener('click', () => {
+      burger.classList.toggle('open');
+      navLinks.classList.toggle('open');
+    });
+    navLinks.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        burger.classList.remove('open');
+        navLinks.classList.remove('open');
+      });
+    });
+
+    /* ── REVEAL ON SCROLL ───────────────────── */
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('on');
+          revealObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -36px 0px' });
+
+    document.querySelectorAll('.r').forEach(el => revealObs.observe(el));
+
+    /* ── INCLUDED STAGGER ───────────────────── */
+    const incObs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('on'), +e.target.dataset.d || 0);
+          incObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('.inc-item').forEach((el, i) => {
+      el.dataset.d = i * 75;
+      incObs.observe(el);
+    });
+
+    /* ── SMOOTH ANCHOR SCROLL ───────────────── */
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const id = a.getAttribute('href');
+        if (id === '#') return;
+        const target = document.querySelector(id);
+        if (!target) return;
+        e.preventDefault();
+        window.scrollTo({ top: target.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' });
+      });
+    });
+
+    /* ── GALLERY ────────────────────────────── */
+    (function() {
+      const track    = document.getElementById('galleryTrack');
+      const fill     = document.getElementById('galleryFill');
+      const counter  = document.getElementById('galleryCounter');
+      const btnPrev  = document.getElementById('gPrev');
+      const btnNext  = document.getElementById('gNext');
+      const cards    = track ? Array.from(track.querySelectorAll('.gcard')) : [];
+      const TOTAL    = cards.length;
+      const isMobile = () => window.matchMedia('(max-width: 768px)').matches;
+
+      if (!track || !TOTAL) return;
+
+      /* ── Entry animation via IntersectionObserver ── */
+      const cardObs = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            setTimeout(() => e.target.classList.add('visible'), +e.target.dataset.delay || 0);
+            cardObs.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.15 });
+
+      cards.forEach((c, i) => {
+        c.dataset.delay = i * 80;
+        cardObs.observe(c);
+      });
+
+      /* ── Progress bar & counter update ── */
+      function updateProgress() {
+        const max = track.scrollWidth - track.clientWidth;
+        const pct = max > 0 ? (track.scrollLeft / max) : 0;
+        const pctW = (1 / TOTAL) + pct * ((TOTAL - 1) / TOTAL);
+        fill.style.width = (pctW * 100).toFixed(2) + '%';
+
+        // Which card is most visible
+        let closest = 0, minDist = Infinity;
+        cards.forEach((c, i) => {
+          const rect = c.getBoundingClientRect();
+          const trackRect = track.getBoundingClientRect();
+          const dist = Math.abs(rect.left - trackRect.left);
+          if (dist < minDist) { minDist = dist; closest = i; }
+        });
+        const n = String(closest + 1).padStart(2, '0');
+        counter.textContent = n + ' / ' + String(TOTAL).padStart(2, '0');
+      }
+
+      track.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+
+      /* ── Arrow navigation ── */
+      function scrollByCard(dir) {
+        const cardW = cards[0].offsetWidth + 10; // 10 = gap
+        track.scrollBy({ left: dir * cardW, behavior: 'smooth' });
+      }
+      btnPrev.addEventListener('click', () => scrollByCard(-1));
+      btnNext.addEventListener('click', () => scrollByCard(1));
+
+      /* ── Drag to scroll (desktop only) ── */
+      let isDragging = false, startX = 0, scrollStart = 0;
+
+      track.addEventListener('mousedown', e => {
+        isDragging = true;
+        startX = e.clientX;
+        scrollStart = track.scrollLeft;
+        track.classList.add('is-dragging');
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (!isDragging) return;
+        const dx = startX - e.clientX;
+        track.scrollLeft = scrollStart + dx;
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        track.classList.remove('is-dragging');
+      });
+
+      /* prevent click after drag */
+      track.addEventListener('click', e => {
+        if (Math.abs(track.scrollLeft - scrollStart) > 4) e.stopPropagation();
+      }, { capture: true });
+
+      /* ── 3D Tilt (desktop only, no-touch) ── */
+      if (!('ontouchstart' in window)) {
+        cards.forEach(card => {
+          card.addEventListener('mousemove', e => {
+            const rect  = card.getBoundingClientRect();
+            const cx    = (e.clientX - rect.left) / rect.width  - 0.5;
+            const cy    = (e.clientY - rect.top)  / rect.height - 0.5;
+            const tiltX = (-cy * 9).toFixed(2);
+            const tiltY = ( cx * 9).toFixed(2);
+            card.classList.add('tilting');
+            card.style.transform = `perspective(900px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale3d(1.02,1.02,1.02)`;
+            card.style.transition = 'transform .08s linear, opacity .65s, box-shadow .3s';
+            card.style.boxShadow  = `${cx * -16}px ${cy * -16}px 40px rgba(0,0,0,.35)`;
+            card.style.zIndex     = '2';
+          });
+
+          card.addEventListener('mouseleave', () => {
+            card.classList.remove('tilting');
+            card.style.transform  = '';
+            card.style.boxShadow  = '';
+            card.style.zIndex     = '';
+            card.style.transition = 'transform .5s cubic-bezier(.22,1,.36,1), opacity .65s, box-shadow .4s';
+          });
+        });
+      }
+
+      /* ── Re-calculate on resize ── */
+      window.addEventListener('resize', updateProgress, { passive: true });
+    })();
+
+    /* ── FORM SUBMIT ────────────────────────── */
+    document.getElementById('contactForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      btn.textContent = 'Надіслано!';
+      btn.style.background = '#28837a';
+      btn.style.pointerEvents = 'none';
+      setTimeout(() => {
+        btn.innerHTML = 'Надіслати <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M3 7.5h9M9 4l3.5 3.5L9 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        btn.style.background = '';
+        btn.style.pointerEvents = '';
+        e.target.reset();
+      }, 3500);
+    });
+  </script>
+</body>
+</html>
